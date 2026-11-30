@@ -4,6 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff9f1">
+  <meta name="description" content="룰렛으로 오늘 점심 메뉴를 재미있게 골라보세요.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="오늘 점심, 뭐 먹지? | 런치 룰렛">
+  <meta property="og:description" content="룰렛으로 맛있는 메뉴를 골라보세요!">
+  <meta property="og:url" content="https://n62634.github.io/lunch/">
+  <meta property="og:image" content="https://n62634.github.io/lunch/og_image.png">
+  <meta property="og:image:alt" content="파스텔 룰렛에 여러 점심 메뉴가 담긴 런치픽 이미지">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="apple-touch-icon" href="./icon.png">
   <title>오늘 뭐 먹지? | 런치 룰렛</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -379,6 +390,14 @@
       renderQuickChoices();
       renderMenus();
     })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" })
+          .catch(error => console.error("서비스 워커 등록 실패:", error));
+      });
+    }
   </script>
 </body>
 </html>
