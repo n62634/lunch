@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9f1">
+  <title>오늘 뭐 먹지? | 런치 룰렛</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #282521;
+      --muted: #817c74;
+      --paper: #fff9f1;
+      --orange: #f47745;
+      --orange-dark: #e65e2d;
+      --line: #eee5d9;
+      --shadow: 0 18px 50px rgba(73, 49, 26, .09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 9% 16%, rgba(255, 220, 183, .38), transparent 25%),
+        radial-gradient(ellipse at 91% 84%, rgba(255, 225, 190, .32), transparent 25%),
+        var(--paper);
+      font-family: "DM Sans", "Noto Sans KR", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .page { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 27px 0 38px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 900; letter-spacing: -.6px; }
+    .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px; background: #ffead8; font-size: 21px; }
+    .brand small { display: block; margin-top: 1px; color: var(--muted); font-size: 10px; letter-spacing: 1.8px; font-weight: 700; }
+    .today { color: #8b847b; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr); gap: 28px; align-items: stretch; }
+    .card { border: 1px solid rgba(234, 222, 207, .8); border-radius: 28px; background: rgba(255,255,255,.86); box-shadow: var(--shadow); }
+    .intro { padding: 36px 36px 28px; position: relative; overflow: hidden; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 7px; border-radius: 99px; padding: 7px 11px; color: #bc5b36; background: #fff0e5; font-size: 11px; font-weight: 800; letter-spacing: .06em; }
+    h1 { margin: 18px 0 8px; font-size: clamp(34px, 4.3vw, 49px); line-height: 1.14; letter-spacing: -2.4px; font-weight: 900; }
+    h1 em { color: var(--orange); font-style: normal; }
+    .lead { color: var(--muted); font-size: 14px; line-height: 1.75; margin: 0; }
+    .wheel-area { display: grid; place-items: center; margin: 10px auto 0; width: min(100%, 455px); position: relative; }
+    .wheel-shadow { position: absolute; width: 78%; height: 8%; bottom: 8px; border-radius: 50%; background: rgba(71, 46, 27, .12); filter: blur(13px); }
+    .wheel-frame { position: relative; width: 100%; aspect-ratio: 1; padding: 17px; filter: drop-shadow(0 15px 15px rgba(101, 59, 27, .13)); }
+    #wheel { display: block; width: 100%; height: 100%; overflow: visible; }
+    .wheel-pointer { position: absolute; z-index: 3; top: 3px; left: 50%; transform: translateX(-50%); width: 34px; height: 46px; filter: drop-shadow(0 3px 3px rgba(83,42,24,.2)); }
+    .hub { position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 78px; height: 78px; border: 7px solid white; border-radius: 50%; display: grid; place-items: center; color: white; background: var(--orange); box-shadow: 0 5px 12px rgba(124, 63, 31, .24); font-size: 27px; }
+    .spin-button { position: absolute; z-index: 4; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 124px; height: 124px; border: 0; border-radius: 50%; color: #fff; background: transparent; font-size: 13px; line-height: 1.4; font-weight: 900; letter-spacing: .04em; text-shadow: 0 1px 2px rgba(105,48,22,.27); transition: transform .18s ease; }
+    .spin-button:hover { transform: translate(-50%,-50%) scale(1.05); }
+    .spin-button:disabled { cursor: wait; }
+    .hint { margin: 0; text-align: center; color: #9b9288; font-size: 11px; }
+    .side { padding: 27px 27px 24px; display: flex; flex-direction: column; }
+    .side-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 5px; }
+    h2 { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: -.6px; }
+    .count { padding: 5px 9px; border-radius: 99px; background: #f6f2ed; color: #857c72; font-size: 11px; font-weight: 800; }
+    .side-desc { margin: 0 0 19px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .menu-list { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; min-height: 108px; padding: 1px 0 17px; }
+    .menu-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px 8px 12px; border: 1px solid #f0e6da; border-radius: 99px; background: white; color: #4b4640; font-size: 12px; font-weight: 700; animation: pop .24s ease both; }
+    .menu-chip button { border: 0; padding: 0; width: 17px; height: 17px; border-radius: 50%; color: #a69b90; background: #f6f1eb; font-size: 13px; line-height: 1; }
+    .menu-chip button:hover { color: white; background: #ef8054; }
+    @keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+    .add-form { display: flex; gap: 8px; margin-bottom: 17px; }
+    .add-form input { width: 100%; min-width: 0; border: 1px solid var(--line); outline: none; border-radius: 12px; padding: 12px 13px; color: var(--ink); background: #fffdfb; font-size: 13px; transition: border .18s, box-shadow .18s; }
+    .add-form input:focus { border-color: #f39a73; box-shadow: 0 0 0 3px rgba(244,119,69,.12); }
+    .add-form input::placeholder { color: #b8afa5; }
+    .add-btn { flex: 0 0 auto; border: 0; border-radius: 12px; padding: 0 15px; color: white; background: #33302b; font-size: 12px; font-weight: 800; transition: background .2s, transform .2s; }
+    .add-btn:hover { background: #514940; transform: translateY(-1px); }
+    .quick-label { margin: 0 0 9px; color: #93897f; font-size: 10px; font-weight: 900; letter-spacing: .1em; }
+    .quick-add { display: flex; flex-wrap: wrap; gap: 7px; padding-bottom: 19px; border-bottom: 1px solid #f1ebe4; }
+    .quick-add button { border: 1px solid #f0e7dc; border-radius: 99px; padding: 7px 10px; color: #6b6259; background: #fffaf5; font-size: 11px; font-weight: 700; transition: all .18s; }
+    .quick-add button:hover { color: #bd6038; border-color: #f6c7ae; background: #fff0e6; }
+    .result { margin-top: auto; padding-top: 18px; }
+    .result-box { display: flex; align-items: center; gap: 13px; min-height: 80px; padding: 15px; border: 1px solid #f3e7db; border-radius: 17px; background: linear-gradient(115deg, #fff7ef, #fffdf9); }
+    .result-icon { display: grid; place-items: center; width: 46px; height: 46px; flex: 0 0 46px; border-radius: 15px; background: #ffead9; font-size: 23px; }
+    .result-label { display: block; margin-bottom: 3px; color: #aa7b62; font-size: 10px; font-weight: 900; letter-spacing: .1em; }
+    #resultText { color: #8c837a; font-size: 13px; font-weight: 700; }
+    #resultText.winner { color: #29241f; font-size: 18px; font-weight: 900; }
+    .confetti { animation: celebrate .65s cubic-bezier(.16,1,.3,1) both; }
+    @keyframes celebrate { from { transform: translateY(7px) scale(.8); opacity: .3; } to { transform: translateY(0) scale(1); opacity: 1; } }
+    .winner-modal[hidden] { display: none; }
+    .winner-modal { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(40, 32, 25, .52); backdrop-filter: blur(5px); animation: fade-in .22s ease both; }
+    .winner-card { position: relative; z-index: 2; width: min(420px, 100%); overflow: hidden; padding: 36px 28px 27px; border: 1px solid rgba(255,255,255,.8); border-radius: 28px; text-align: center; background: #fffaf4; box-shadow: 0 24px 80px rgba(31, 22, 15, .25); animation: winner-in .48s cubic-bezier(.16,1,.3,1) both; }
+    .winner-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 8px; background: linear-gradient(90deg, #f47745, #f5c45e, #8ebda0, #918cc9, #f47745); }
+    .winner-kicker { color: #bd613c; font-size: 11px; font-weight: 900; letter-spacing: .16em; }
+    .winner-emoji { margin: 14px 0 5px; font-size: 53px; line-height: 1; animation: emoji-bounce .8s .18s both; }
+    .winner-title { margin: 0; color: #8b8178; font-size: 14px; font-weight: 700; }
+    .winner-name { display: block; margin: 8px 0 22px; color: #29241f; font-size: clamp(26px, 7vw, 36px); font-weight: 900; letter-spacing: -1px; overflow-wrap: anywhere; }
+    .close-winner { width: 100%; border: 0; border-radius: 14px; padding: 14px 18px; color: white; background: var(--orange); font-size: 13px; font-weight: 900; transition: background .18s, transform .18s; }
+    .close-winner:hover { background: var(--orange-dark); transform: translateY(-1px); }
+    .fireworks { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
+    .firework { position: absolute; width: 9px; height: 13px; border-radius: 3px 3px 2px 2px; opacity: 0; background: var(--piece); animation: firework-pop var(--duration) cubic-bezier(.15,.7,.3,1) var(--delay) both; }
+    .firework:nth-child(3n) { width: 7px; height: 7px; border-radius: 50%; }
+    .firework:nth-child(4n) { width: 5px; height: 15px; border-radius: 99px; }
+    @keyframes firework-pop { 0% { opacity: 0; transform: translate(0,0) rotate(0) scale(.25); } 16% { opacity: 1; transform: translate(var(--dx-small), var(--dy-small)) rotate(90deg) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(.7); } }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes winner-in { from { opacity: 0; transform: translateY(22px) scale(.88); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes emoji-bounce { 0% { transform: scale(.4) rotate(-18deg); } 65% { transform: scale(1.18) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+    .bottom-note { text-align: center; color: #aaa198; font-size: 10px; margin: 17px 0 0; }
+    @media (max-width: 850px) { .layout { grid-template-columns: 1fr; max-width: 620px; margin: auto; gap: 18px; } .intro { padding: 29px 24px 24px; } .wheel-area { width: min(100%, 420px); } .side { padding: 23px; } }
+    @media (max-width: 480px) { .page { width: calc(100% - 28px); padding-top: 17px; } header { margin-bottom: 18px; } .today { font-size: 10px; } .intro { padding: 24px 17px 19px; border-radius: 23px; } h1 { font-size: 35px; } .lead { font-size: 12px; } .wheel-frame { padding: 13px; } .hub { width: 62px; height: 62px; border-width: 5px; font-size: 22px; } .spin-button { width: 100px; height: 100px; font-size: 11px; } .side { padding: 21px 18px; border-radius: 23px; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="brand"><div class="brand-mark">🍽️</div><div>런치픽<small>LUNCH PICK</small></div></div>
+      <div class="today">오늘의 점심, 운명에 맡겨봐요</div>
+    </header>
+
+    <section class="layout">
+      <div class="card intro">
+        <span class="eyebrow">☀️ &nbsp; LUNCH TIME</span>
+        <h1>오늘 점심,<br><em>뭐 먹지?</em></h1>
+        <p class="lead">고민은 룰렛에게 맡기고<br>맛있는 점심을 만나보세요.</p>
+        <div class="wheel-area">
+          <div class="wheel-shadow"></div>
+          <div class="wheel-frame">
+            <svg id="wheel" viewBox="0 0 500 500" role="img" aria-label="점심 메뉴 룰렛">
+              <g id="wheelGroup"></g>
+            </svg>
+            <svg class="wheel-pointer" viewBox="0 0 36 48" aria-hidden="true"><path d="M18 46 2 5 Q18 12 34 5Z" fill="#332d27" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>
+            <div class="hub">🍴</div>
+            <button class="spin-button" id="spinButton" type="button" aria-label="룰렛 돌리기">룰렛<br>돌리기!</button>
+          </div>
+        </div>
+        <p class="hint">버튼을 누르면 룰렛이 천천히 멈춰요</p>
+      </div>
+
+      <aside class="card side">
+        <div class="side-title"><h2>오늘의 후보 메뉴</h2><span class="count" id="menuCount">8개</span></div>
+        <p class="side-desc">메뉴를 추가하거나 빼서 나만의 룰렛을 만들어보세요.</p>
+        <div class="menu-list" id="menuList" aria-live="polite"></div>
+        <form class="add-form" id="addForm">
+          <input id="menuInput" maxlength="12" placeholder="먹고 싶은 메뉴 입력" aria-label="추가할 메뉴" autocomplete="off">
+          <button class="add-btn" type="submit">+ 추가</button>
+        </form>
+        <p class="quick-label">빠르게 추가하기</p>
+        <div class="quick-add" id="quickAdd"></div>
+        <div class="result">
+          <div class="result-box" id="resultBox">
+            <div class="result-icon" id="resultIcon">🤔</div>
+            <div><span class="result-label">TODAY'S PICK</span><span id="resultText">룰렛을 돌려 메뉴를 골라보세요</span></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+    <p class="bottom-note">맛있는 점심시간 되세요! ✨</p>
+  </main>
+
+  <div class="winner-modal" id="winnerModal" role="dialog" aria-modal="true" aria-labelledby="winnerName" hidden>
+    <div class="modal-backdrop" data-close-winner></div>
+    <div class="fireworks" id="fireworks" aria-hidden="true"></div>
+    <section class="winner-card">
+      <div class="winner-kicker">TODAY'S LUNCH PICK</div>
+      <div class="winner-emoji" aria-hidden="true">🎉</div>
+      <p class="winner-title">오늘의 점심 메뉴는</p>
+      <strong class="winner-name" id="winnerName"></strong>
+      <button class="close-winner" id="closeWinner" type="button">좋아요, 이걸로 먹을래요!</button>
+    </section>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script>
+    (() => {
+      const defaults = ['김치찌개', '돈까스', '제육볶음', '초밥', '국밥', '파스타', '샐러드', '햄버거'];
+      const quickChoices = ['냉면', '쌀국수', '마라탕', '카레', '순두부찌개', '떡볶이', '덮밥', '칼국수'];
+      const colors = ['#F5A66D', '#F2C96D', '#88BDA5', '#78B7C4', '#829CD0', '#AE8FC6', '#E78D8C', '#E6A077', '#9EB66F', '#67AA9B', '#D9A8C7', '#D9B775'];
+      const center = 250, radius = 238;
+      const wheelGroup = document.getElementById('wheelGroup');
+      const wheelSvg = document.getElementById('wheel');
+      const list = document.getElementById('menuList');
+      const count = document.getElementById('menuCount');
+      const input = document.getElementById('menuInput');
+      const spinButton = document.getElementById('spinButton');
+      const resultText = document.getElementById('resultText');
+      const resultIcon = document.getElementById('resultIcon');
+      let menus = [...defaults];
+      let rotation = 0;
+      let spinning = false;
+      const winnerModal = document.getElementById('winnerModal');
+      const winnerName = document.getElementById('winnerName');
+      const fireworks = document.getElementById('fireworks');
+
+      function burstConfetti() {
+        fireworks.innerHTML = '';
+        const palette = ['#F47745', '#F5C45E', '#81B99A', '#7FA7D7', '#B28BC7', '#EE8FA2', '#FFFFFF'];
+        const bursts = [{ x: 16, y: 25 }, { x: 50, y: 17 }, { x: 84, y: 25 }, { x: 27, y: 62 }, { x: 74, y: 60 }];
+        bursts.forEach((origin, burstIndex) => {
+          for (let i = 0; i < 19; i++) {
+            const piece = document.createElement('i');
+            const angle = (Math.PI * 2 * i / 19) + (Math.random() * .3);
+            const distance = 90 + Math.random() * 190;
+            piece.className = 'firework';
+            piece.style.left = `${origin.x}%`;
+            piece.style.top = `${origin.y}%`;
+            piece.style.setProperty('--piece', palette[Math.floor(Math.random() * palette.length)]);
+            piece.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
+            piece.style.setProperty('--dy', `${Math.sin(angle) * distance + 60}px`);
+            piece.style.setProperty('--dx-small', `${Math.cos(angle) * distance * .2}px`);
+            piece.style.setProperty('--dy-small', `${(Math.sin(angle) * distance + 60) * .2}px`);
+            piece.style.setProperty('--spin', `${Math.random() * 900 - 450}deg`);
+            piece.style.setProperty('--delay', `${burstIndex * .18 + Math.random() * .1}s`);
+            piece.style.setProperty('--duration', `${1.25 + Math.random() * .65}s`);
+            fireworks.appendChild(piece);
+          }
+        });
+      }
+
+      function showWinner(name) {
+        winnerName.textContent = name;
+        winnerModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        burstConfetti();
+        document.getElementById('closeWinner').focus();
+      }
+
+      function hideWinner() {
+        winnerModal.hidden = true;
+        document.body.style.overflow = '';
+        fireworks.innerHTML = '';
+        spinButton.focus();
+      }
+
+      document.getElementById('closeWinner').addEventListener('click', hideWinner);
+      winnerModal.addEventListener('click', event => {
+        if (event.target.hasAttribute('data-close-winner')) hideWinner();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !winnerModal.hidden) hideWinner();
+      });
+
+      function point(angle, r) {
+        const rad = angle * Math.PI / 180;
+        return [center + Math.cos(rad) * r, center + Math.sin(rad) * r];
+      }
+      function sectorPath(start, end) {
+        const a = point(start, radius), b = point(end, radius);
+        const large = end - start > 180 ? 1 : 0;
+        return `M ${center} ${center} L ${a[0]} ${a[1]} A ${radius} ${radius} 0 ${large} 1 ${b[0]} ${b[1]} Z`;
+      }
+      function wrappedLabel(label, maxChars) {
+        if (label.length <= maxChars) return [label];
+        const lines = [];
+        for (let i = 0; i < label.length; i += maxChars) lines.push(label.slice(i, i + maxChars));
+        return lines.slice(0, 2);
+      }
+      function drawWheel() {
+        const step = 360 / menus.length;
+        wheelGroup.innerHTML = '';
+        menus.forEach((name, i) => {
+          const start = -90 + i * step;
+          const end = start + step;
+          const mid = start + step / 2;
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', sectorPath(start, end));
+          path.setAttribute('fill', colors[i % colors.length]);
+          path.setAttribute('stroke', '#fff9f1');
+          path.setAttribute('stroke-width', '3');
+          wheelGroup.appendChild(path);
+
+          const [x, y] = point(mid, menus.length > 9 ? 153 : 158);
+          const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          const maxChars = menus.length > 9 ? 4 : 6;
+          const lines = wrappedLabel(name, maxChars);
+          label.setAttribute('x', x);
+          label.setAttribute('y', y - ((lines.length - 1) * 8));
+          label.setAttribute('text-anchor', 'middle');
+          label.setAttribute('dominant-baseline', 'middle');
+          label.setAttribute('fill', '#fff');
+          label.setAttribute('font-family', 'Noto Sans KR, sans-serif');
+          label.setAttribute('font-size', menus.length > 9 ? '13' : '15');
+          label.setAttribute('font-weight', '800');
+          label.setAttribute('paint-order', 'stroke');
+          label.setAttribute('stroke', 'rgba(72,48,32,.19)');
+          label.setAttribute('stroke-width', '2');
+          label.setAttribute('stroke-linejoin', 'round');
+          lines.forEach((line, index) => {
+            const tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+            tspan.setAttribute('x', x);
+            if (index) tspan.setAttribute('dy', '16');
+            tspan.textContent = line;
+            label.appendChild(tspan);
+          });
+          wheelGroup.appendChild(label);
+        });
+        const rim = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        rim.setAttribute('cx', center); rim.setAttribute('cy', center); rim.setAttribute('r', radius);
+        rim.setAttribute('fill', 'none'); rim.setAttribute('stroke', '#fff'); rim.setAttribute('stroke-width', '7');
+        wheelGroup.appendChild(rim);
+      }
+      function renderMenus() {
+        list.innerHTML = '';
+        menus.forEach((name, index) => {
+          const chip = document.createElement('span');
+          chip.className = 'menu-chip';
+          const label = document.createElement('span'); label.textContent = name;
+          const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '×';
+          remove.setAttribute('aria-label', `${name} 삭제`);
+          remove.addEventListener('click', () => removeMenu(index));
+          chip.append(label, remove); list.appendChild(chip);
+        });
+        count.textContent = `${menus.length}개`;
+        drawWheel();
+      }
+      function addMenu(name) {
+        const clean = name.trim();
+        if (!clean || menus.length >= 12 || menus.includes(clean)) return false;
+        menus.push(clean); renderMenus(); return true;
+      }
+      function removeMenu(index) {
+        if (menus.length <= 2) {
+          resultText.textContent = '메뉴는 최소 2개가 필요해요';
+          return;
+        }
+        menus.splice(index, 1); renderMenus();
+      }
+      function renderQuickChoices() {
+        const quick = document.getElementById('quickAdd');
+        quickChoices.forEach(name => {
+          const button = document.createElement('button');
+          button.type = 'button'; button.textContent = `+ ${name}`;
+          button.addEventListener('click', () => {
+            if (menus.includes(name)) { resultText.textContent = '이미 후보 메뉴에 있어요'; return; }
+            if (menus.length >= 12) { resultText.textContent = '메뉴는 최대 12개까지 넣을 수 있어요'; return; }
+            addMenu(name);
+          });
+          quick.appendChild(button);
+        });
+      }
+      document.getElementById('addForm').addEventListener('submit', event => {
+        event.preventDefault();
+        if (menus.length >= 12) { resultText.textContent = '메뉴는 최대 12개까지 넣을 수 있어요'; return; }
+        if (addMenu(input.value)) input.value = '';
+        else if (menus.includes(input.value.trim())) resultText.textContent = '이미 후보 메뉴에 있어요';
+        input.focus();
+      });
+      spinButton.addEventListener('click', () => {
+        if (spinning) return;
+        if (menus.length < 2) { resultText.textContent = '메뉴를 2개 이상 추가해주세요'; return; }
+        spinning = true;
+        spinButton.disabled = true;
+        resultText.classList.remove('winner');
+        resultText.textContent = '두근두근… 어디에 멈출까요?';
+        resultIcon.textContent = '🎲';
+        const selected = Math.floor(Math.random() * menus.length);
+        const selectedMenu = menus[selected];
+        const step = 360 / menus.length;
+        const targetMod = ((-(selected + .5) * step) % 360 + 360) % 360;
+        const currentMod = ((rotation % 360) + 360) % 360;
+        const extra = (targetMod - currentMod + 360) % 360;
+        const total = rotation + 360 * (6 + Math.floor(Math.random() * 3)) + extra;
+        gsap.to(wheelGroup, {
+          rotation: total,
+          transformOrigin: '50% 50%',
+          duration: 6.4 + Math.random() * .8,
+          ease: 'power4.out',
+          onUpdate: () => { rotation = gsap.getProperty(wheelGroup, 'rotation'); },
+          onComplete: () => {
+            rotation = total;
+            spinning = false;
+            spinButton.disabled = false;
+            resultText.textContent = selectedMenu;
+            resultText.classList.add('winner');
+            resultIcon.textContent = '😋';
+            document.getElementById('resultBox').classList.remove('confetti');
+            void document.getElementById('resultBox').offsetWidth;
+            document.getElementById('resultBox').classList.add('confetti');
+            showWinner(selectedMenu);
+          }
+        });
+      });
+      renderQuickChoices();
+      renderMenus();
+    })();
+  </script>
+</body>
+</html>
